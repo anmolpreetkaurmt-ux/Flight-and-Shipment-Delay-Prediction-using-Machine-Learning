@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result — Flight and Shipment Delay Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="/" class="brand-logo">
+                ✈️ <span>Flight & Shipment Delay Prediction</span>
+            </a>
+            <div class="hero-badge">Random Forest Evaluation</div>
+        </div>
+    </header>
+
+    <!-- Main Result Container -->
+    <main class="main-container" style="margin-top: 3rem;">
+        <div class="glass-card result-card">
+            
+            <h2 style="font-size: 1.8rem; font-weight: 800;">Flight / Delivery Delay Analysis</h2>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">Based on Random Forest ML model evaluation of input parameters</p>
+
+            <!-- Result Badge -->
+            {% if prediction == 1 %}
+                <div class="result-badge delayed">
+                    🚨 FLIGHT / SHIPMENT DELAYED
+                </div>
+            {% else %}
+                <div class="result-badge ontime">
+                    ✅ FLIGHT / SHIPMENT ON-TIME
+                </div>
+            {% endif %}
+
+            <!-- Confidence Score Box -->
+            <div class="confidence-box">
+                <p style="color: var(--text-muted); font-size: 0.95rem; font-weight: 600;">MODEL CONFIDENCE SCORE</p>
+                <div class="confidence-score">{{ probability }}%</div>
+                <p style="font-size: 0.8rem; color: #9ca3af; margin-top: 0.5rem;">Estimated probability of shipment experiencing operational delay</p>
+            </div>
+
+            <!-- Input Summary Table -->
+            <h3 style="text-align: left; font-size: 1.1rem; margin-top: 2rem; color: #e2e8f0;">📋 Transaction Summary Recap</h3>
+            <table class="summary-table">
+                <tbody>
+                    <tr>
+                        <th>Order Date</th>
+                        <td>{{ inputs.order_date_str }}</td>
+                    </tr>
+                    <tr>
+                        <th>Shipment Mode</th>
+                        <td>{{ inputs.ship_mode }}</td>
+                    </tr>
+                    <tr>
+                        <th>Order Priority</th>
+                        <td>{{ inputs.order_priority }}</td>
+                    </tr>
+                    <tr>
+                        <th>Destination Market / Country</th>
+                        <td>{{ inputs.country }} ({{ inputs.market }} - {{ inputs.region }})</td>
+                    </tr>
+                    <tr>
+                        <th>Product Category</th>
+                        <td>{{ inputs.category }} ({{ inputs.sub_category }})</td>
+                    </tr>
+                    <tr>
+                        <th>Sales Amount</th>
+                        <td>${{ "%.2f"|format(inputs.sales) }}</td>
+                    </tr>
+                    <tr>
+                        <th>Freight Cost</th>
+                        <td>${{ "%.2f"|format(inputs.shipping_cost) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Back Action Button -->
+            <div style="margin-top: 2.5rem;">
+                <a href="/" class="btn-secondary">
+                    🔄 Predict Another Flight / Shipment
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Flight and Shipment Delay Prediction using Machine Learning | Machine Learning Internship Portfolio</p>
+    </footer>
+
+</body>
+</html>
