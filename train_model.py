@@ -6,14 +6,30 @@ from src.data_preprocessing import load_data, clean_data
 from src.feature_engineering import engineer_features
 from src.model_trainer import train_random_forest, evaluate_model
 
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+
 def main():
     print("=== STARTING FLIGHT AND SHIPMENT DELAY PREDICTION TRAINING PIPELINE ===")
     
-    dataset_path = r"C:\Users\anmol\OneDrive\Desktop\internship\ECOMM DATA.xlsx"
-    if not os.path.exists(dataset_path):
-        dataset_path = "cleaned_flights.csv"
+    # Check potential relative dataset paths
+    candidate_paths = [
+        os.path.join(BASE_DIR, "dataset", "ECOMM DATA.xlsx"),
+        os.path.join(BASE_DIR, "dataset", "ECOMM_DATA.xlsx"),
+        os.path.join(BASE_DIR, "cleaned_flights.csv"),
+        "cleaned_flights.csv"
+    ]
+    
+    dataset_path = None
+    for p in candidate_paths:
+        if os.path.exists(p):
+            dataset_path = p
+            break
+            
+    if dataset_path is None:
+        print("Error: Dataset file not found! Ensure raw data exists in dataset/ folder.")
+        return
         
-    print(f"1. Loading dataset from: {dataset_path}")
+    print(f"1. Loading dataset from: {os.path.relpath(dataset_path, BASE_DIR)}")
     raw_df = load_data(dataset_path)
     
     print("2. Cleaning data & extracting target variable...")
@@ -46,9 +62,10 @@ def main():
     print("="*40)
     
     print("\n7. Saving model artifacts...")
-    os.makedirs("models", exist_ok=True)
-    joblib.dump(rf_model, "models/random_forest_model.joblib")
-    joblib.dump(encoders, "models/encoders.joblib")
+    models_dir = os.path.join(BASE_DIR, "models")
+    os.makedirs(models_dir, exist_ok=True)
+    joblib.dump(rf_model, os.path.join(models_dir, "random_forest_model.joblib"))
+    joblib.dump(encoders, os.path.join(models_dir, "encoders.joblib"))
     print("Pipeline completed successfully! Model saved in models/")
 
 if __name__ == "__main__":

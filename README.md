@@ -210,12 +210,34 @@ To verify web server routes:
 python test_flask_app.py
 ```
 
-### 5. Launch the Flask Web Application
+### 5. Launch the Flask Web Application (Local Development)
 ```bash
 python app.py
 ```
 Open your web browser and navigate to:
 👉 **`http://127.0.0.1:5000`**
+
+---
+
+## 🚀 Deployment on Render (Production WSGI Server)
+
+This repository is pre-configured for seamless 1-click deployment on [Render](https://render.com/).
+
+### Render Web Service Settings:
+* **Environment**: `Python 3`
+* **Build Command**: `pip install -r requirements.txt`
+* **Start Command**: `gunicorn app:app`
+* **Health Check Path**: `/health`
+
+### Render Deployment Steps:
+1. Push your repository to GitHub.
+2. Log into [Render Dashboard](https://dashboard.render.com/) and click **New +** -> **Web Service**.
+3. Connect your GitHub repository `Flight_and_Shipment_Delay_Prediction`.
+4. Render automatically reads `Procfile` (`web: gunicorn app:app`) and `runtime.txt` (`python-3.10.12`).
+5. Set environment variables under **Environment**:
+   * `PORT`: `10000` (Render defaults to 10000)
+   * `FLASK_ENV`: `production`
+6. Click **Create Web Service**. Your application will be live in 2-3 minutes!
 
 ---
 

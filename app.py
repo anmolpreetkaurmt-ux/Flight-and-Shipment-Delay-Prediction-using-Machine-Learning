@@ -33,12 +33,23 @@ app = Flask(
     static_folder=STATIC_DIR
 )
 
-# Configure Flask app
-app.config['SECRET_KEY'] = 'flight_delay_prediction_secret_key_2026'
+# Configure Flask app settings
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'flight_and_shipment_delay_secret_key_2026')
 app.config['JSON_SORT_KEYS'] = False
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16 MB max payload limit
 
 # -----------------------------------------------------------------------------
-# 3. Model Artifact Paths & Global Variables
+# 3. Security Headers Middleware
+# -----------------------------------------------------------------------------
+@app.after_request
+def add_security_headers(response):
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'SAMEORIGIN'
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+    return response
+
+# -----------------------------------------------------------------------------
+# 4. Model Artifact Paths & Global Variables
 # -----------------------------------------------------------------------------
 MODEL_PATH = os.path.join(BASE_DIR, "models", "random_forest_model.joblib")
 ENCODERS_PATH = os.path.join(BASE_DIR, "models", "encoders.joblib")
@@ -67,7 +78,7 @@ def load_artifacts():
 
         logger.info("Loading LabelEncoders into memory...")
         encoders = joblib.load(ENCODERS_PATH)
-        logger.info(f"Encoders loaded successfully! Encoded features: {list(encoders.keys())}")
+        logger.info(f"Encoders loaded successfully! Features: {list(encoders.keys())}")
         return True
     except Exception as e:
         logger.error(f"CRITICAL ERROR loading model artifacts: {e}")
@@ -78,7 +89,7 @@ def load_artifacts():
 artifacts_loaded = load_artifacts()
 
 # -----------------------------------------------------------------------------
-# 4. Helper Function: Check Port Availability
+# 5. Helper Function: Port Availability Check
 # -----------------------------------------------------------------------------
 def find_available_port(preferred_port=5000, host='0.0.0.0'):
     """Check if preferred_port is available. If occupied, find an open port."""
@@ -91,7 +102,7 @@ def find_available_port(preferred_port=5000, host='0.0.0.0'):
     return preferred_port
 
 # -----------------------------------------------------------------------------
-# 5. Flask Route Handlers
+# 6. Flask Routes
 # -----------------------------------------------------------------------------
 @app.route('/', methods=['GET'])
 def home():
@@ -102,7 +113,7 @@ def home():
 
 @app.route('/health', methods=['GET'])
 def health_check():
-    """System health check endpoint."""
+    """System health check endpoint for deployment monitoring."""
     return jsonify({
         "status": "online",
         "artifacts_loaded": model is not None and encoders is not None,
@@ -225,7 +236,7 @@ def predict():
         return render_template('error.html', error_message=f"An unexpected error occurred during prediction: {str(e)}")
 
 # -----------------------------------------------------------------------------
-# 6. Error Handlers
+# 7. Error Handlers
 # -----------------------------------------------------------------------------
 @app.errorhandler(404)
 def page_not_found(e):
@@ -239,12 +250,17 @@ def internal_server_error(e):
     return render_template('error.html', error_message="Internal Server Error (500). Please try again."), 500
 
 # -----------------------------------------------------------------------------
-# 7. Main Execution Block
+# 8. Main Execution Block
 # -----------------------------------------------------------------------------
 if __name__ == '__main__':
-    # Determine port to run on
-    PORT = find_available_port(preferred_port=5000)
-    HOST = '0.0.0.0'  # Bind to all IPv4 interfaces (127.0.0.1, localhost, LAN IP)
+    # Determine PORT from environment variables (Render sets PORT dynamically)
+    env_port = os.environ.get('PORT')
+    if env_port and env_port.isdigit():
+        PORT = int(env_port)
+    else:
+        PORT = find_available_port(preferred_port=5000)
+
+    HOST = os.environ.get('HOST', '0.0.0.0')
 
     logger.info("=" * 60)
     logger.info(" FLIGHT AND SHIPMENT DELAY PREDICTION FLASK WEB SERVER ")
@@ -256,7 +272,6 @@ if __name__ == '__main__':
     logger.info("=" * 60)
 
     try:
-        # Run Flask server with use_reloader=False to prevent Windows double-start socket drops
         app.run(
             host=HOST,
             port=PORT,

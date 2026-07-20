@@ -1,16 +1,17 @@
+import os
+import sys
 import pandas as pd
 import numpy as np
 import joblib
-import os
-import sys
 
-# Define artifact paths
-MODEL_PATH = r"c:\Users\anmol\OneDrive\Desktop\internship\project_internship2\models\random_forest_model.joblib"
-ENCODERS_PATH = r"c:\Users\anmol\OneDrive\Desktop\internship\project_internship2\models\encoders.joblib"
+# Define relative artifact paths using BASE_DIR
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "models", "random_forest_model.joblib")
+ENCODERS_PATH = os.path.join(BASE_DIR, "models", "encoders.joblib")
 
 # Load saved model and encoders
 if not os.path.exists(MODEL_PATH) or not os.path.exists(ENCODERS_PATH):
-    print("Error: Saved model or encoders not found! Train the model first.")
+    print("Error: Saved model or encoders not found! Train the model first using train_model.py.")
     sys.exit(1)
 
 model = joblib.load(MODEL_PATH)
